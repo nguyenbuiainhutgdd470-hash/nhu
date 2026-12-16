@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net" modified="2026-12-09T09:30:00.000Z" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="dat-store-erd" name="Đạt Store ERD">
+    <mxGraphModel dx="1500" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="ĐẠT STORE — SƠ ĐỒ ERD THEO schema.sql" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="15" width="900" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Một đơn hàng có thể là khách vãng lai: orders.user_id cho phép NULL. Xóa order sẽ cascade sang order_items." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="55" width="1050" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="categories" value="&lt;b&gt;categories&lt;/b&gt;&lt;hr&gt;PK id: INT AUTO_INCREMENT&lt;br&gt;name: VARCHAR(100) NOT NULL UNIQUE" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="350" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="products" value="&lt;b&gt;products&lt;/b&gt;&lt;hr&gt;PK id: INT AUTO_INCREMENT&lt;br&gt;name: VARCHAR(200) NOT NULL&lt;br&gt;price: INT UNSIGNED NOT NULL&lt;br&gt;image_url: VARCHAR(500) NULL&lt;br&gt;description: TEXT NULL&lt;br&gt;stock: INT UNSIGNED NOT NULL DEFAULT 0&lt;br&gt;FK category_id: INT NOT NULL&lt;br&gt;created_at: DATETIME NULL DEFAULT CURRENT_TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="470" y="110" width="440" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;users&lt;/b&gt;&lt;hr&gt;PK id: INT AUTO_INCREMENT&lt;br&gt;full_name: VARCHAR(100) NOT NULL&lt;br&gt;email: VARCHAR(150) NOT NULL UNIQUE&lt;br&gt;password_hash: VARCHAR(255) NOT NULL&lt;br&gt;role: ENUM('customer', 'admin') NOT NULL DEFAULT 'customer'&lt;br&gt;created_at: DATETIME NULL DEFAULT CURRENT_TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="350" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="orders" value="&lt;b&gt;orders&lt;/b&gt;&lt;hr&gt;PK id: INT AUTO_INCREMENT&lt;br&gt;FK user_id: INT NULL&lt;br&gt;customer_name: VARCHAR(100) NOT NULL&lt;br&gt;phone: VARCHAR(20) NOT NULL&lt;br&gt;address: VARCHAR(255) NOT NULL&lt;br&gt;total: INT UNSIGNED NOT NULL&lt;br&gt;status: ENUM('pending', 'confirmed', 'shipping', 'done', 'cancelled') NOT NULL DEFAULT 'pending'&lt;br&gt;created_at: DATETIME NULL DEFAULT CURRENT_TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="470" y="500" width="440" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_items" value="&lt;b&gt;order_items&lt;/b&gt;&lt;hr&gt;PK id: INT AUTO_INCREMENT&lt;br&gt;FK order_id: INT NOT NULL&lt;br&gt;FK product_id: INT NOT NULL&lt;br&gt;quantity: INT UNSIGNED NOT NULL&lt;br&gt;unit_price: INT UNSIGNED NOT NULL&lt;br&gt;&lt;br&gt;FK order_id uses ON DELETE CASCADE" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="500" width="430" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="ref_categories_products" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=2;strokeColor=#6c8ebf;fontSize=13;" edge="1" parent="1" source="categories" target="products">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ref_users_orders" value="1 : 0..N (user_id NULL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=2;strokeColor=#9673a6;fontSize=13;" edge="1" parent="1" source="users" target="orders">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ref_orders_items" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=2;strokeColor=#d79b00;fontSize=13;" edge="1" parent="1" source="orders" target="order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ref_products_items" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=2;strokeColor=#82b366;fontSize=13;" edge="1" parent="1" source="products" target="order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,333 @@
+@api = http://localhost:4000/api
+@orderId = 1
+@statusTestOrderId = 2
+
+### Đọc: kiểm tra backend (mong đợi HTTP 200, status = ok)
+GET {{api}}/health
+
+### Đọc: lấy danh sách danh mục (mong đợi HTTP 200, có 4 danh mục)
+GET {{api}}/categories
+
+### Đọc: lấy toàn bộ sản phẩm từ MySQL (mong đợi HTTP 200, total = 12)
+GET {{api}}/products
+
+### Đọc: 4 sản phẩm rẻ nhất (mong đợi total = 12, totalPages = 3)
+GET {{api}}/products?page=1&limit=4&sort=price_asc
+
+### Đọc: keyword ao (Lab mong Áo thun basic và Áo khoác gió; DB hiện có Áo sơ mi Oxford và Áo thun basic)
+GET {{api}}/products?keyword=ao
+
+### Đọc: lọc sản phẩm thuộc danh mục ID 2
+GET {{api}}/products?categoryId=2
+
+### Đọc: sắp xếp giá giảm dần
+GET {{api}}/products?sort=price_desc
+
+### Đọc: lấy chi tiết sản phẩm ID 1 (Áo thun basic)
+GET {{api}}/products/1
+
+### Đọc: sản phẩm không tồn tại (mong đợi HTTP 404)
+GET {{api}}/products/999
+
+### An toàn: query sai sort và page (mong đợi HTTP 400, lỗi sort và page)
+GET {{api}}/products?sort=abc&page=0
+
+### An toàn: dữ liệu sản phẩm không hợp lệ (mong đợi HTTP 400, lỗi name, price, categoryId)
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "name": "A",
+  "price": -1
+}
+
+### An toàn: categoryId không tồn tại (mong đợi HTTP 400, không thêm sản phẩm)
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "name": "Sản phẩm kiểm tra khóa ngoại",
+  "price": 1000,
+  "stock": 1,
+  "categoryId": 99
+}
+
+### An toàn: giỏ hàng trống (mong đợi HTTP 400)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "0900000000",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": []
+}
+
+### An toàn: số điện thoại sai (mong đợi HTTP 400)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "12345",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ]
+}
+
+### An toàn: số lượng bằng 0 (mong đợi HTTP 400)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "0900000000",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 0
+    }
+  ]
+}
+
+### An toàn: sản phẩm không tồn tại (mong đợi HTTP 400 và transaction rollback)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "0900000000",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": [
+    {
+      "productId": 999999,
+      "quantity": 1
+    }
+  ]
+}
+
+### An toàn: đặt vượt tồn kho sản phẩm ID 2 (mong đợi HTTP 409, không ghi thay đổi)
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "0900000000",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": [
+    {
+      "productId": 2,
+      "quantity": 50
+    }
+  ]
+}
+
+### Đọc: đơn hàng chưa tồn tại (mong đợi HTTP 404)
+GET {{api}}/orders/999999
+
+### An toàn: ID đơn hàng không hợp lệ (mong đợi HTTP 400)
+GET {{api}}/orders/abc
+
+### GHI DỮ LIỆU: tạo sản phẩm thử nghiệm; chỉ gửi sau khi xác nhận
+# @name createTestProduct
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "name": "REST Client Test Product",
+  "price": 1000,
+  "stock": 2,
+  "categoryId": 4,
+  "image": "",
+  "description": "Sản phẩm tạm để kiểm thử REST Client"
+}
+
+### GHI DỮ LIỆU: cập nhật sản phẩm thử vừa tạo; chỉ gửi sau khi xác nhận
+PUT {{api}}/products/{{createTestProduct.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "REST Client Test Product Updated",
+  "price": 1200,
+  "stock": 3,
+  "categoryId": 4,
+  "image": "",
+  "description": "Sản phẩm tạm đã cập nhật"
+}
+
+### GHI DỮ LIỆU: xóa sản phẩm thử vừa tạo; chỉ gửi sau khi xác nhận
+DELETE {{api}}/products/{{createTestProduct.response.body.$.id}}
+
+### GHI DỮ LIỆU: tạo đơn mới và trừ tồn kho; đơn kiểm thử ID 1 đã tạo, chỉ gửi lại nếu muốn thêm đơn
+# @name createOrder
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách hàng kiểm thử",
+  "phone": "0900000000",
+  "address": "Địa chỉ kiểm thử, Bình Dương",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 4,
+      "quantity": 1
+    }
+  ]
+}
+
+### Đọc: xem đơn kiểm thử ID 1 hiện có; đổi @orderId nếu cần xem đơn khác
+GET {{api}}/orders/{{orderId}}
+
+### GHI DỮ LIỆU: kiểm tra khóa ngoại sau khi có order_item tham chiếu ID 1
+# Chỉ gửi sau khi đơn ở trên đã tạo thành công; nếu gửi trước, sản phẩm gốc có thể bị xóa.
+DELETE {{api}}/products/1
+
+### Đọc: lấy toàn bộ đơn hàng (mong đợi HTTP 200)
+GET {{api}}/orders
+
+### Đọc: lọc đơn hàng trạng thái pending (mong đợi HTTP 200)
+GET {{api}}/orders?status=pending
+
+### Đọc: lọc đơn hàng trạng thái confirmed (mong đợi HTTP 200)
+GET {{api}}/orders?status=confirmed
+
+### Đọc: lọc đơn hàng trạng thái shipping (mong đợi HTTP 200)
+GET {{api}}/orders?status=shipping
+
+### Đọc: lọc đơn hàng trạng thái done (mong đợi HTTP 200)
+GET {{api}}/orders?status=done
+
+### Đọc: lọc đơn hàng trạng thái cancelled (mong đợi HTTP 200)
+GET {{api}}/orders?status=cancelled
+
+### An toàn: trạng thái không hợp lệ (mong đợi HTTP 400)
+GET {{api}}/orders?status=abc
+
+### An toàn: trạng thái rỗng (mong đợi HTTP 400)
+GET {{api}}/orders?status=
+
+### Đọc: xem chi tiết đơn hàng ID 1 (mong đợi HTTP 200)
+GET {{api}}/orders/1
+
+# Đơn thử riêng ID 2 hiện đã ở trạng thái done; các PATCH bên dưới đã chạy theo thứ tự.
+# Không gửi lại nếu không muốn thay đổi trạng thái của đơn thử.
+### GHI DỮ LIỆU: pending sang confirmed; chỉ gửi sau khi xác nhận và dùng đơn thử nghiệm
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### GHI DỮ LIỆU: confirmed sang shipping; chỉ gửi sau khi xác nhận và dùng đơn thử nghiệm
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{
+  "status": "shipping"
+}
+
+### GHI DỮ LIỆU: shipping sang done; chỉ gửi sau khi xác nhận và dùng đơn thử nghiệm
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{
+  "status": "done"
+}
+
+### An toàn: trạng thái không hợp lệ (mong đợi HTTP 400, không cập nhật)
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{
+  "status": "abc"
+}
+
+### An toàn: thiếu trạng thái (mong đợi HTTP 400, không cập nhật)
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{}
+
+### An toàn: đơn không tồn tại (mong đợi HTTP 404)
+PATCH {{api}}/orders/999999/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### An toàn: ID không hợp lệ (mong đợi HTTP 400)
+PATCH {{api}}/orders/abc/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### An toàn: không hủy đơn đã hoàn thành (mong đợi HTTP 409)
+PATCH {{api}}/orders/{{statusTestOrderId}}/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### Đọc: kiểm tra đơn ID 1 trước khi hủy (mong đợi HTTP 200)
+GET {{api}}/orders/1
+
+# GHI DỮ LIỆU: chỉ gửi PATCH hủy ID 1 sau khi đã sao lưu và xác nhận rõ ràng.
+### GHI DỮ LIỆU: hủy đơn ID 1 và hoàn tồn kho (mong đợi HTTP 200)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### Đọc: xác nhận đơn ID 1 đã hủy (mong đợi HTTP 200, status = cancelled)
+GET {{api}}/orders/1
+
+### Đọc: danh sách đơn đã hủy (mong đợi HTTP 200)
+GET {{api}}/orders?status=cancelled
+
+### An toàn: hủy lại đơn ID 1 (mong đợi HTTP 200, tồn kho không tăng thêm)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### An toàn: không mở lại đơn đã hủy (mong đợi HTTP 409)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "pending"
+}
+
+### An toàn: không hủy đơn ID 2 đã hoàn thành (mong đợi HTTP 409)
+PATCH {{api}}/orders/2/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### An toàn: đơn không tồn tại (mong đợi HTTP 404)
+PATCH {{api}}/orders/999999/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}

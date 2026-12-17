@@ -5,7 +5,11 @@ import ProductDetail from "../components/ProductDetail";
 import ProductList from "../components/ProductList";
 import type { Product } from "../data/products";
 import { useCart } from "../hooks/useCart";
-import { getProducts } from "../services/productService";
+import { getErrorMessage } from "../services/api";
+import {
+  getProductById,
+  getProducts,
+} from "../services/productService";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -26,31 +30,24 @@ function ProductDetailContent({ id }: { id: string | undefined }) {
 
     async function loadProduct() {
       try {
-        const products = await getProducts();
-        const loadedProduct = products.find(
-          (candidate) => candidate.id === Number(id),
-        );
+        const loadedProduct = await getProductById(Number(id));
         if (isMounted) {
           setProduct(loadedProduct ?? null);
-          setSimilarProducts(
-            loadedProduct
-              ? products
-                  .filter(
-                    (candidate) =>
-                      candidate.category === loadedProduct.category &&
-                      candidate.id !== loadedProduct.id,
-                  )
-                  .slice(0, 3)
-              : [],
-          );
+          if (loadedProduct.categoryId) {
+            const similarPage = await getProducts({
+              categoryId: loadedProduct.categoryId,
+              limit: 4,
+            });
+            setSimilarProducts(
+              similarPage.items
+                .filter((candidate) => candidate.id !== loadedProduct.id)
+                .slice(0, 3),
+            );
+          }
         }
       } catch (loadError) {
         if (isMounted) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "Đã xảy ra lỗi không xác định.",
-          );
+          setError(getErrorMessage(loadError));
         }
       } finally {
         if (isMounted) {

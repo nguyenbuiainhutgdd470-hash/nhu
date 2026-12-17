@@ -159,7 +159,10 @@ export default function Cart({
               <div className="cart-list">
                 {items.map((item) => (
                   <article className="cart-item" key={item.product.id}>
-                    <img src={item.product.image} alt={item.product.name} />
+                    <img
+                      src={item.product.image || "/images/AoThun.jpg"}
+                      alt={item.product.name}
+                    />
 
                     <div className="cart-item-info">
                       <h3>{item.product.name}</h3>

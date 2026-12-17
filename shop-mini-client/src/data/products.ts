@@ -12,6 +12,7 @@ export type Product = {
   price: number;
   image: string;
   category: string;
+  categoryId?: number;
   stock: number;
   description?: string;
 };

@@ -40,48 +40,38 @@ const CUSTOMER_FIELDS: {
   type: "text" | "tel" | "email";
   placeholder: string;
   autocomplete: string;
+  required?: boolean;
 }[] = [
   {
     name: "fullName",
     label: "Họ và tên",
     type: "text",
-    placeholder: "Nguyễn Văn An",
+    placeholder: "",
     autocomplete: "name",
+    required: true,
   },
   {
     name: "phone",
     label: "Số điện thoại",
     type: "tel",
-    placeholder: "0912 345 678",
+    placeholder: "",
     autocomplete: "tel",
+    required: true,
   },
   {
     name: "email",
-    label: "Email",
+    label: "Email (không bắt buộc)",
     type: "email",
     placeholder: "ban@example.com",
     autocomplete: "email",
   },
   {
-    name: "city",
-    label: "Tỉnh/thành phố",
-    type: "text",
-    placeholder: "Nhập tỉnh/thành phố",
-    autocomplete: "address-level1",
-  },
-  {
-    name: "ward",
-    label: "Phường/xã",
-    type: "text",
-    placeholder: "Nhập phường/xã",
-    autocomplete: "address-level3",
-  },
-  {
     name: "address",
-    label: "Địa chỉ nhận hàng cụ thể",
+    label: "Địa chỉ",
     type: "text",
-    placeholder: "Số nhà, tên đường, tòa nhà...",
+    placeholder: "Số nhà, tên đường, phường/xã, tỉnh/thành phố",
     autocomplete: "street-address",
+    required: true,
   },
 ];
 
@@ -93,10 +83,7 @@ function validateCustomer(customer: CustomerDetails): CustomerErrors {
   }[] = [
     { name: "fullName", label: "Họ và tên" },
     { name: "phone", label: "Số điện thoại" },
-    { name: "email", label: "Email" },
-    { name: "city", label: "Tỉnh/thành phố" },
-    { name: "ward", label: "Phường/xã" },
-    { name: "address", label: "Địa chỉ nhận hàng cụ thể" },
+    { name: "address", label: "Địa chỉ" },
   ];
 
   for (const field of requiredFields) {
@@ -150,7 +137,7 @@ export default function Checkout({
   const [savedOrder, setSavedOrder] = useState<Order | null>(null);
   const submissionLock = useRef(false);
 
-  const shippingFee = calculateShippingFee(subtotal, shippingMethod);
+  const shippingFee = calculateShippingFee(shippingMethod);
   const cartError = getCartValidationError(items);
 
   const handleCustomerChange = (field: CustomerField, value: string) => {
@@ -226,7 +213,7 @@ export default function Checkout({
           <div className="checkout-success-icon" aria-hidden="true">
             ✓
           </div>
-          <p className="checkout-eyebrow">ĐẠT STORE</p>
+          <p className="checkout-eyebrow">ÁI NHƯ STORE</p>
           <h1>Đặt hàng thành công!</h1>
           <p>
             Cảm ơn {savedOrder.customer.fullName}. Đơn hàng của bạn đang chờ
@@ -267,7 +254,9 @@ export default function Checkout({
       >
         ← Quay lại giỏ hàng
       </button>
-      <h1 className="section-title checkout-title">Thông tin đặt hàng</h1>
+      <h1 className="section-title checkout-title">
+        Thông tin đặt hàng – Ái Như Store
+      </h1>
 
       {cartError && (
         <p className="checkout-form-error" role="alert">
@@ -286,7 +275,8 @@ export default function Checkout({
                   key={field.name}
                 >
                   <label htmlFor={`checkout-${field.name}`}>
-                    {field.label} <span aria-hidden="true">*</span>
+                    {field.label}
+                    {field.required && <span aria-hidden="true"> *</span>}
                   </label>
                   <input
                     id={`checkout-${field.name}`}
@@ -314,18 +304,6 @@ export default function Checkout({
                   )}
                 </div>
               ))}
-              <div className="checkout-field checkout-field-wide">
-                <label htmlFor="checkout-note">Ghi chú đơn hàng</label>
-                <textarea
-                  id="checkout-note"
-                  rows={3}
-                  value={customer.note}
-                  placeholder="Ghi chú thêm cho đơn hàng (không bắt buộc)"
-                  onChange={(event) =>
-                    handleCustomerChange("note", event.target.value)
-                  }
-                />
-              </div>
             </div>
           </section>
 
@@ -340,16 +318,10 @@ export default function Checkout({
                   onChange={() => setShippingMethod("standard")}
                 />
                 <span className="checkout-choice-copy">
-                  <strong>Giao hàng tiêu chuẩn</strong>
-                  <small>
-                    {subtotal >= 500000
-                      ? "Miễn phí cho đơn hàng từ 500.000 đ"
-                      : "Dự kiến giao trong 3–5 ngày"}
-                  </small>
+                  <strong>Giao hỏa tốc</strong>
+                  <small>Dự kiến giao trong 4 giờ</small>
                 </span>
-                <strong>
-                  {subtotal >= 500000 ? "Miễn phí" : formatPrice(30000)}
-                </strong>
+                <strong>{formatPrice(150000)}</strong>
               </label>
               <label className="checkout-choice">
                 <input
@@ -432,7 +404,10 @@ export default function Checkout({
           <div className="checkout-items">
             {items.map((item) => (
               <div className="checkout-item" key={item.product.id}>
-                <img src={item.product.image} alt={item.product.name} />
+                <img
+                  src={item.product.image || "/images/AoThun.jpg"}
+                  alt={item.product.name}
+                />
                 <div className="checkout-item-info">
                   <strong>{item.product.name}</strong>
                   <span>
@@ -444,10 +419,6 @@ export default function Checkout({
                 </strong>
               </div>
             ))}
-          </div>
-          <div className="checkout-summary-row">
-            <span>Tổng tiền hàng</span>
-            <strong>{formatPrice(subtotal)}</strong>
           </div>
           <div className="checkout-summary-row">
             <span>Phí vận chuyển</span>
@@ -467,16 +438,12 @@ export default function Checkout({
             </p>
           )}
           <button
-            className="btn checkout-submit"
+            className="btn checkout-submit checkout-submit-btn"
             type="submit"
             disabled={isSubmitting || Boolean(cartError)}
           >
             {isSubmitting ? "Đang lưu đơn hàng..." : "Xác nhận đặt hàng"}
           </button>
-          <p className="checkout-secure-note">
-            Đơn hàng được lưu trên thiết bị này. Trạng thái ban đầu: Chờ xác
-            nhận.
-          </p>
         </aside>
       </form>
     </section>

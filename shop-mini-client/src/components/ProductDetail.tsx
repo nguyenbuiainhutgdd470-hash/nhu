@@ -37,7 +37,10 @@ export default function ProductDetail({
 
       <section className="product-detail-panel">
         <div className="product-detail-image">
-          <img src={product.image} alt={product.name} />
+          <img
+            src={product.image || "/images/AoThun.jpg"}
+            alt={product.name}
+          />
         </div>
 
         <div className="product-detail-info">

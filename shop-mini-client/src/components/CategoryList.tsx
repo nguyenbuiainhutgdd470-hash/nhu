@@ -1,6 +1,8 @@
 
+import type { Category } from "../types/api";
+
 type Props = {
-  categories: string[];
+  categories: Category[];
   selectedCategory: string;
   onCategorySelect: (category: string) => void;
 };
@@ -10,14 +12,17 @@ export default function CategoryList({
   selectedCategory,
   onCategorySelect,
 }: Props) {
-  const allCategories = ["Tất cả", ...categories];
-  const categoryIcons: Record<string, string> = {
-    "Tất cả": "✣",
-    "Thời trang": "♢",
-    "Điện tử": "◉",
-    "Gia dụng": "⌂",
-    "Phụ kiện": "♢",
-  };
+  const allCategories = [
+    {
+      id: "",
+      name: "Tất cả",
+      productCount: categories.reduce(
+        (total, category) => total + category.productCount,
+        0,
+      ),
+    },
+    ...categories,
+  ];
 
   return (
     <section className="container category-section">
@@ -29,16 +34,17 @@ export default function CategoryList({
       <div className="category-list">
         {allCategories.map((category) => (
           <button
-            className={`category-item${selectedCategory === category ? " active" : ""}`}
-            key={category}
+            className={`category-item${selectedCategory === String(category.id) ? " active" : ""}`}
+            key={category.id || "all"}
             type="button"
-            aria-pressed={selectedCategory === category}
-            onClick={() => onCategorySelect(category)}
+            aria-pressed={selectedCategory === String(category.id)}
+            onClick={() => onCategorySelect(String(category.id))}
           >
             <span className="category-icon" aria-hidden="true">
-              {categoryIcons[category] ?? "♡"}
+              ✦
             </span>
-            {category}
+            <span>{category.name}</span>
+            <span className="category-count">{category.productCount}</span>
           </button>
         ))}
       </div>

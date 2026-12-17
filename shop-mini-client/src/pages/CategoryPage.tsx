@@ -23,7 +23,8 @@ function CategoryPageContent({ categoryName }: { categoryName: string }) {
       setError("");
 
       try {
-        const allProducts = await getProducts();
+        const productPage = await getProducts({ limit: 50 });
+        const allProducts = productPage.items;
         if (isMounted) {
           setProducts(
             allProducts.filter((product) => product.category === categoryName),

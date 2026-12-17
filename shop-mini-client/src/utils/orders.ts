@@ -44,9 +44,8 @@ export type Order = {
 };
 
 const ORDER_STORAGE_KEY = "shopmini-orders";
-const STANDARD_SHIPPING_FEE = 30000;
+const STANDARD_SHIPPING_FEE = 150000;
 const EXPRESS_SHIPPING_FEE = 50000;
-const FREE_SHIPPING_THRESHOLD = 500000;
 
 type CartLine = {
   product: Product;
@@ -89,13 +88,8 @@ export function getCartValidationError(items: readonly CartLine[]): string | nul
 }
 
 export function calculateShippingFee(
-  subtotal: number,
   method: ShippingMethod,
 ): number {
-  if (method === "standard" && subtotal >= FREE_SHIPPING_THRESHOLD) {
-    return 0;
-  }
-
   return method === "express" ? EXPRESS_SHIPPING_FEE : STANDARD_SHIPPING_FEE;
 }
 
@@ -251,7 +245,7 @@ export function createAndSaveOrder(
     };
   });
   const subtotal = orderItems.reduce((sum, item) => sum + item.lineTotal, 0);
-  const shippingFee = calculateShippingFee(subtotal, shippingMethod);
+  const shippingFee = calculateShippingFee(shippingMethod);
   const existingOrders = getStoredOrders();
   const order: Order = {
     id: createUniqueOrderId(

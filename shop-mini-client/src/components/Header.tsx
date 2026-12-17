@@ -2,6 +2,7 @@
 import { Link, NavLink } from "react-router";
 
 import { useCart } from "../hooks/useCart";
+import { useAuth } from "../hooks/useAuth";
 
 type Props = {
   onOrdersClick: () => void;
@@ -13,6 +14,7 @@ export default function Header({
   onHomeClick,
 }: Props) {
   const { count } = useCart();
+  const { user, logout } = useAuth();
 
   return (
     <header className="header">
@@ -32,9 +34,13 @@ export default function Header({
             Trang chủ
           </NavLink>
 
-          <Link to="/" onClick={onHomeClick}>
+          <NavLink
+            to="/products"
+            onClick={onHomeClick}
+            className={({ isActive }) => (isActive ? "active" : undefined)}
+          >
             Sản phẩm
-          </Link>
+          </NavLink>
 
           <NavLink
             to="/about"
@@ -46,13 +52,27 @@ export default function Header({
         </nav>
 
         <div className="header-actions">
-          <button
-            type="button"
-            className="orders-link"
-            onClick={onOrdersClick}
-          >
-            Đơn hàng của tôi
-          </button>
+          {user && (
+            <>
+              <button
+                type="button"
+                className="orders-link"
+                onClick={onOrdersClick}
+              >
+                Đơn của tôi
+              </button>
+              {user.role === "admin" && (
+                <NavLink to="/admin/products">Quản trị</NavLink>
+              )}
+              <span className="hello">
+                {user.role === "admin" ? "Chào Admin" : `Chào, ${user.fullName}`}
+              </span>
+              <button type="button" className="logout-btn" onClick={logout}>
+                Đăng xuất
+              </button>
+            </>
+          )}
+          {!user && <Link to="/login">Đăng nhập</Link>}
           <Link className="cart-link" to="/cart">
             🛒 Giỏ hàng ({count})
           </Link>

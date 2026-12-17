@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 
 import Cart from "./Cart";
 import Checkout from "./Checkout";
@@ -38,6 +38,8 @@ export default function Layout({
   onReorderOrder,
 }: Props) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   const handleContinueShopping = () => {
     shop.goHome();
@@ -47,10 +49,12 @@ export default function Layout({
 
   return (
     <>
-      <Header
-        onOrdersClick={onOrdersClick}
-        onHomeClick={shop.goHome}
-      />
+      {!isAdminPage && (
+        <Header
+          onOrdersClick={onOrdersClick}
+          onHomeClick={shop.goHome}
+        />
+      )}
       <main className="layout-main">
         {showOrderHistory ? (
           <OrderHistory
@@ -69,7 +73,7 @@ export default function Layout({
           <Outlet context={shop} />
         )}
       </main>
-      <Footer />
+      {!isAdminPage && <Footer />}
       <Cart
         isOpen={showCart && !showCheckout && !showOrderHistory}
         onClose={shop.closeCart}

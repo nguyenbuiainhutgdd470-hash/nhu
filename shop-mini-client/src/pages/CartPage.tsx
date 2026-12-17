@@ -2,8 +2,8 @@ import { Link } from "react-router";
 
 import { getCartValidationError } from "../utils/orders";
 import { formatPrice } from "../utils/format";
-import { useShopOutletContext } from "../hooks/useShopOutletContext";
 import { useCart } from "../hooks/useCart";
+import { useShopOutletContext } from "../hooks/useShopOutletContext";
 
 export default function CartPage() {
   const { startCheckout } = useShopOutletContext();
@@ -82,7 +82,10 @@ export default function CartPage() {
                   <tr key={product.id}>
                     <td>
                       <div className="cart-page-product">
-                        <img src={product.image} alt={product.name} />
+                        <img
+                          src={product.image || "/images/AoThun.jpg"}
+                          alt={product.name}
+                        />
                         <Link to={`/products/${product.id}`}>
                           {product.name}
                         </Link>
@@ -145,7 +148,7 @@ export default function CartPage() {
               Tạm tính cho {count} sản phẩm
             </p>
             <button
-              className="cart-checkout-btn"
+              className="cart-checkout-btn cart-view-page-link"
               type="button"
               disabled={Boolean(checkoutError)}
               onClick={startCheckout}

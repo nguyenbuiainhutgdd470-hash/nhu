@@ -1,5 +1,5 @@
 
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { formatPrice } from "../utils/format";
 import type { Product } from "../data/products";
@@ -11,6 +11,7 @@ type Props = {
 
 export default function ProductCard({ product }: Props) {
   const { add } = useCart();
+  const navigate = useNavigate();
   const isOutOfStock = product.stock === 0;
   const productPath = `/products/${product.id}`;
 
@@ -21,7 +22,10 @@ export default function ProductCard({ product }: Props) {
         aria-label={`Xem chi tiết ${product.name}`}
         to={productPath}
       >
-        <img src={product.image} alt={product.name} />
+        <img
+          src={product.image || "/images/AoThun.jpg"}
+          alt={product.name}
+        />
       </Link>
 
       <div className="product-body">
@@ -55,13 +59,25 @@ export default function ProductCard({ product }: Props) {
           </span>
         )}
 
-        <button
-          className="btn"
-          disabled={isOutOfStock}
-          onClick={() => add(product)}
-        >
-          {isOutOfStock ? "Đã hết hàng" : "Thêm vào giỏ"}
-        </button>
+        <div className="product-card-actions">
+          <button
+            className="btn"
+            disabled={isOutOfStock}
+            onClick={() => add(product)}
+          >
+            {isOutOfStock ? "Đã hết hàng" : "Thêm vào giỏ"}
+          </button>
+          <button
+            className="btn btn-buy-now"
+            disabled={isOutOfStock}
+            onClick={() => {
+              add(product);
+              navigate("/checkout");
+            }}
+          >
+            Mua ngay
+          </button>
+        </div>
       </div>
     </div>
   );

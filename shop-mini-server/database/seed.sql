@@ -23,9 +23,9 @@ INSERT INTO products (name, price, image_url, description, stock, category_id) V
   ('Bình giữ nhiệt 500ml', 185000, '/images/Binhnuoc.jpg', 'Bình inox 2 lớp, giữ nóng 12 giờ, giữ lạnh 24 giờ.', 20, 3),
   ('Balo laptop 15 inch', 550000, '/images/Balo.jpg', 'Balo chống sốc cho laptop đến 15,6 inch, nhiều ngăn.', 8, 4),
   ('Chuột không dây', 245000, '/images/Chuot.jpg', 'Chuột không dây 2.4 GHz, pin AA dùng khoảng 12 tháng.', 15, 2),
-  ('Ví da nam', 280000, NULL, 'Ví da bò thật, nhiều ngăn đựng thẻ', 9, 4),
-  ('Áo sơ mi Oxford', 390000, NULL, 'Áo sơ mi Oxford mặc hằng ngày, chất vải thoáng và dễ phối đồ.', 10, 1),
-  ('Đầm suông linen', 480000, NULL, 'Đầm suông chất linen nhẹ, phù hợp mặc trong thời tiết ấm.', 7, 1),
-  ('Bàn phím cơ', 890000, NULL, 'Bàn phím cơ có dây, bố cục gọn cho nhu cầu học tập và làm việc.', 6, 2),
-  ('Đèn bàn LED', 320000, NULL, 'Đèn bàn LED tiết kiệm điện, có thể điều chỉnh góc chiếu.', 11, 3),
-  ('Ốp lưng điện thoại', 120000, NULL, 'Ốp lưng bảo vệ điện thoại, thiết kế mỏng và nhẹ.', 25, 4);
+  ('Ví da nam', 280000, '/images/Vi-da-nam.png', 'Ví da bò thật, nhiều ngăn đựng thẻ', 9, 4),
+  ('Áo sơ mi Oxford', 390000, '/images/Ao-so-mi-Oxford.png', 'Áo sơ mi Oxford mặc hằng ngày, chất vải thoáng và dễ phối đồ.', 10, 1),
+  ('Đầm suông linen', 480000, '/images/Dam-suong-linen.png', 'Đầm suông chất linen nhẹ, phù hợp mặc trong thời tiết ấm.', 7, 1),
+  ('Bàn phím cơ', 890000, '/images/Ban-phim-co.png', 'Bàn phím cơ có dây, bố cục gọn cho nhu cầu học tập và làm việc.', 6, 2),
+  ('Đèn bàn LED', 320000, '/images/Den-ban-LED.png', 'Đèn bàn LED tiết kiệm điện, có thể điều chỉnh góc chiếu.', 11, 3),
+  ('Ốp lưng điện thoại', 120000, '/images/Op-lung-dien-thoai.png', 'Ốp lưng bảo vệ điện thoại, thiết kế mỏng và nhẹ.', 25, 4);

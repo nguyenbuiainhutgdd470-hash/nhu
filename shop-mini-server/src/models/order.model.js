@@ -66,6 +66,17 @@ export async function findById(id) {
   };
 }
 
+export async function findByUser(userId) {
+  const [rows] = await pool.query(
+    `SELECT id, total, status, created_at AS createdAt
+     FROM orders
+     WHERE user_id = ?
+     ORDER BY id DESC`,
+    [userId]
+  );
+  return rows;
+}
+
 export async function updateStatus(id, status) {
   const conn = await pool.getConnection();
   let transactionStarted = false;
@@ -247,6 +258,7 @@ export async function create({
 
 export default {
   findAll,
+  findByUser,
   updateStatus,
   create,
   findById

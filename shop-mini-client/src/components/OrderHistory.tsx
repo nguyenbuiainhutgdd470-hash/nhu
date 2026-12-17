@@ -48,7 +48,7 @@ function getPaymentMethodLabel(order: Order): string {
 
 function getShippingMethodLabel(order: Order): string {
   return order.shippingMethod === "standard"
-    ? "Giao hàng tiêu chuẩn"
+    ? "Giao hỏa tốc"
     : "Giao hàng nhanh";
 }
 
@@ -255,7 +255,10 @@ export default function OrderHistory({
                         className="order-history-product"
                         key={item.productId}
                       >
-                        <img src={item.image} alt={item.name} />
+                        <img
+                          src={item.image || "/images/AoThun.jpg"}
+                          alt={item.name}
+                        />
                         <div>
                           <strong>{item.name}</strong>
                           <span>

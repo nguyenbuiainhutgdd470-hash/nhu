@@ -1,9 +1,13 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { z } from "zod";
 import productRoutes from "./routes/product.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import orderRoutes from "./routes/order.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
+import uploadRoutes, { uploadsDir } from "./routes/upload.routes.js";
 import {
   errorHandler,
   notFound
@@ -14,8 +18,14 @@ z.config(z.locales.vi());
 const app = express();
 
 // Middleware dùng chung
-app.use(cors());
-app.use(express.json());
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("Thiếu JWT_SECRET trong .env (cần ít nhất 32 ký tự)");
+}
+
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(express.json({ limit: "100kb" }));
+app.use("/uploads", express.static(uploadsDir));
 
 // Kiểm tra server còn sống
 app.get("/api/health", (req, res) => {
@@ -23,7 +33,12 @@ app.get("/api/health", (req, res) => {
     status: "ok",
     time: new Date().toISOString()
   });
+
 });
+
+app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 // Nhóm route sản phẩm
 app.use("/api/products", productRoutes);

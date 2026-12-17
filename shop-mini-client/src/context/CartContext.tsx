@@ -181,7 +181,8 @@ export function CartProvider({ children }: CartProviderProps) {
 
     async function initializeCart() {
       try {
-        const products = await getProducts();
+        const productPage = await getProducts({ limit: 50 });
+        const products = productPage.items;
         const storedValue = window.localStorage.getItem(CART_STORAGE_KEY);
         const restoredItems = restoreCart(storedValue, products);
 

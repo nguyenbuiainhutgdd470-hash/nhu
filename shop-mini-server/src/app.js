@@ -25,7 +25,14 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json({ limit: "100kb" }));
-app.use("/uploads", express.static(uploadsDir));
+app.use(
+  "/uploads",
+  (req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+  },
+  express.static(uploadsDir)
+);
 
 // Kiểm tra server còn sống
 app.get("/api/health", (req, res) => {

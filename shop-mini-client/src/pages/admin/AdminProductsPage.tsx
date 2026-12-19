@@ -56,6 +56,7 @@ export default function AdminProductsPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [previewError, setPreviewError] = useState(false);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -189,6 +190,7 @@ export default function AdminProductsPage() {
     setForm(EMPTY_FORM);
     setEditingId(null);
     setPreviewUrl("");
+    setPreviewError(false);
     setFormErrors({});
   };
 
@@ -243,18 +245,24 @@ export default function AdminProductsPage() {
     }
 
     setError("");
+    setPreviewError(false);
     setUploading(true);
     const localPreview = URL.createObjectURL(file);
     setPreviewUrl(localPreview);
+    let uploaded = false;
     try {
       const uploadedUrl = await uploadProductImage(file);
       setForm((current) => ({ ...current, image: uploadedUrl }));
       setPreviewUrl(uploadedUrl);
+      setPreviewError(false);
+      uploaded = true;
       setMessage("Đã tải ảnh lên.");
     } catch (uploadError) {
       setError(getErrorMessage(uploadError));
     } finally {
-      URL.revokeObjectURL(localPreview);
+      if (uploaded) {
+        URL.revokeObjectURL(localPreview);
+      }
       setUploading(false);
       event.target.value = "";
     }
@@ -263,6 +271,7 @@ export default function AdminProductsPage() {
   const removeImage = () => {
     setForm((current) => ({ ...current, image: "" }));
     setPreviewUrl("");
+    setPreviewError(false);
     setMessage("Đã xóa ảnh khỏi form.");
   };
 
@@ -277,6 +286,7 @@ export default function AdminProductsPage() {
       description: product.description ?? "",
     });
     setPreviewUrl(product.image);
+    setPreviewError(false);
     setFormErrors({});
     setMessage("");
     setError("");
@@ -320,19 +330,19 @@ export default function AdminProductsPage() {
         {message && <p className="admin-alert success" role="status">{message}</p>}
 
         <section className="admin-stat-grid product-stat-grid">
-          <article className="admin-stat-card">
+          <article className="admin-stat-card stat-total">
             <span aria-hidden="true">▦</span>
             <div><small>Tổng sản phẩm</small><strong>{stats.total}</strong></div>
           </article>
-          <article className="admin-stat-card">
+          <article className="admin-stat-card stat-in-stock">
             <span aria-hidden="true">✓</span>
             <div><small>Còn hàng</small><strong>{stats.available}</strong></div>
           </article>
-          <article className="admin-stat-card">
+          <article className="admin-stat-card stat-low-stock">
             <span aria-hidden="true">!</span>
             <div><small>Sắp hết hàng</small><strong>{stats.low}</strong></div>
           </article>
-          <article className="admin-stat-card">
+          <article className="admin-stat-card stat-out-stock">
             <span aria-hidden="true">×</span>
             <div><small>Hết hàng</small><strong>{stats.out}</strong></div>
           </article>
@@ -470,12 +480,16 @@ export default function AdminProductsPage() {
                   } as unknown as ChangeEvent<HTMLInputElement>);
                 }}
               >
-                {previewUrl ? (
-                  <img src={previewUrl} alt="Xem trước sản phẩm" />
+                {previewUrl && !previewError ? (
+                  <img
+                    src={previewUrl}
+                    alt="Xem trước sản phẩm"
+                    onError={() => setPreviewError(true)}
+                  />
                 ) : (
                   <div className="admin-image-placeholder">
                     <span aria-hidden="true">＋</span>
-                    <p>Chưa có ảnh</p>
+                    <p>{previewUrl ? "Không tải được ảnh" : "Chưa có ảnh"}</p>
                   </div>
                 )}
               </div>
@@ -591,7 +605,6 @@ export default function AdminProductsPage() {
               <table className="admin-product-table">
                 <thead>
                   <tr>
-                    <th>STT</th>
                     <th>Sản phẩm</th>
                     <th>Giá bán</th>
                     <th>Tồn kho</th>
@@ -601,11 +614,10 @@ export default function AdminProductsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleProducts.map((product, index) => {
+                  {visibleProducts.map((product) => {
                     const status = getStockStatus(product.stock);
                     return (
                       <tr key={product.id}>
-                        <td>{(page - 1) * PAGE_SIZE + index + 1}</td>
                         <td>
                           <div className="admin-product-name">
                             <img src={product.image || "/images/AoThun.jpg"} alt="" />

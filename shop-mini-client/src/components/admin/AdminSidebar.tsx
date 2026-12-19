@@ -9,7 +9,7 @@ export default function AdminSidebar() {
       <div className="admin-sidebar-brand">
         <span aria-hidden="true">✦</span>
         <div>
-          <strong>Admin ShopMini</strong>
+          <strong>AiNhuStore</strong>
           <small>Bảng điều khiển</small>
         </div>
       </div>

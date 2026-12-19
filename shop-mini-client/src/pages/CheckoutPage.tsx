@@ -14,6 +14,51 @@ type FormData = {
   address: string;
 };
 
+type ShippingMethod = "standard" | "express";
+type PaymentMethod = "cod" | "bank-transfer" | "qr";
+
+const SHIPPING_OPTIONS: {
+  value: ShippingMethod;
+  label: string;
+  description: string;
+  fee: number;
+}[] = [
+  {
+    value: "standard",
+    label: "Giao hỏa tốc",
+    description: "Dự kiến giao trong 4 giờ",
+    fee: 150000,
+  },
+  {
+    value: "express",
+    label: "Giao hàng nhanh",
+    description: "Dự kiến giao trong 1–2 ngày",
+    fee: 50000,
+  },
+];
+
+const PAYMENT_OPTIONS: {
+  value: PaymentMethod;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "cod",
+    label: "Thanh toán khi nhận hàng (COD)",
+    description: "Thanh toán trực tiếp khi nhận đơn hàng",
+  },
+  {
+    value: "bank-transfer",
+    label: "Chuyển khoản ngân hàng",
+    description: "Đơn hàng sẽ chờ xác nhận chuyển khoản",
+  },
+  {
+    value: "qr",
+    label: "Thanh toán qua mã QR",
+    description: "Phương thức mô phỏng, chưa xử lý giao dịch thật",
+  },
+];
+
 export default function CheckoutPage() {
   const { items, total, clear } = useCart();
   const { user } = useAuth();
@@ -24,8 +69,14 @@ export default function CheckoutPage() {
     address: "",
   });
   const [errors, setErrors] = useState<Partial<FormData>>({});
+  const [shippingMethod, setShippingMethod] =
+    useState<ShippingMethod>("standard");
+  const [paymentMethod, setPaymentMethod] =
+    useState<PaymentMethod>("cod");
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
+  const shippingFee =
+    SHIPPING_OPTIONS.find((option) => option.value === shippingMethod)?.fee ?? 0;
 
   if (items.length === 0) {
     return (
@@ -66,6 +117,8 @@ export default function CheckoutPage() {
         customerName: form.customerName.trim(),
         phone: form.phone.trim(),
         address: form.address.trim(),
+        shippingMethod,
+        paymentMethod,
         items: items.map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
@@ -83,41 +136,123 @@ export default function CheckoutPage() {
   return (
     <div className="container checkout">
       <form className="form" onSubmit={handleSubmit} noValidate>
-        <h2>Thông tin giao hàng</h2>
-        <label>
-          Họ tên
+        <div className="checkout-heading">
+          <h2>Thông tin giao hàng</h2>
+          <p>Vui lòng nhập chính xác thông tin để đơn hàng được giao đến bạn.</p>
+        </div>
+        <div className="checkout-field">
+          <label htmlFor="checkout-name">Họ và tên <span>*</span></label>
           <input
+            id="checkout-name"
+            name="customerName"
+            type="text"
+            autoComplete="name"
+            required
+            aria-invalid={Boolean(errors.customerName)}
+            aria-describedby={errors.customerName ? "checkout-name-error" : undefined}
             value={form.customerName}
             onChange={(event) =>
               handleChange("customerName", event.target.value)
             }
           />
           {errors.customerName && (
-            <small className="error">{errors.customerName}</small>
+            <small className="error" id="checkout-name-error">{errors.customerName}</small>
           )}
-        </label>
-        <label>
-          Số điện thoại
+        </div>
+        <div className="checkout-field">
+          <label htmlFor="checkout-phone">Số điện thoại <span>*</span></label>
           <input
+            id="checkout-phone"
+            name="phone"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            placeholder="Ví dụ: 0912345678"
+            maxLength={10}
+            required
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "checkout-phone-error" : undefined}
             value={form.phone}
-            onChange={(event) => handleChange("phone", event.target.value)}
+            onChange={(event) =>
+              handleChange("phone", event.target.value.replace(/\D/g, "").slice(0, 10))
+            }
           />
-          {errors.phone && <small className="error">{errors.phone}</small>}
-        </label>
-        <label>
-          Địa chỉ
+          {errors.phone && <small className="error" id="checkout-phone-error">{errors.phone}</small>}
+        </div>
+        <div className="checkout-field">
+          <label htmlFor="checkout-address">Địa chỉ nhận hàng <span>*</span></label>
           <textarea
+            id="checkout-address"
+            name="address"
+            autoComplete="street-address"
+            placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"
             rows={3}
+            required
+            aria-invalid={Boolean(errors.address)}
+            aria-describedby={errors.address ? "checkout-address-error" : undefined}
             value={form.address}
             onChange={(event) => handleChange("address", event.target.value)}
           />
           {errors.address && (
-            <small className="error">{errors.address}</small>
+            <small className="error" id="checkout-address-error">{errors.address}</small>
           )}
-        </label>
+        </div>
+        <section className="checkout-panel">
+          <h2>Phương thức giao hàng</h2>
+          <div className="checkout-choice-list">
+            {SHIPPING_OPTIONS.map((option) => (
+              <label className="checkout-choice" key={option.value}>
+                <input
+                  type="radio"
+                  name="shippingMethod"
+                  value={option.value}
+                  checked={shippingMethod === option.value}
+                  onChange={() => setShippingMethod(option.value)}
+                />
+                <span className="checkout-choice-copy">
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </span>
+                <strong>{formatPrice(option.fee)}</strong>
+              </label>
+            ))}
+          </div>
+        </section>
+        <section className="checkout-panel">
+          <h2>Phương thức thanh toán</h2>
+          <div className="checkout-choice-list">
+            {PAYMENT_OPTIONS.map((option) => (
+              <label
+                className="checkout-choice checkout-payment-choice"
+                key={option.value}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={option.value}
+                  checked={paymentMethod === option.value}
+                  onChange={() => setPaymentMethod(option.value)}
+                />
+                <span className="checkout-choice-copy">
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+          {paymentMethod !== "cod" && (
+            <p className="checkout-payment-notice" role="note">
+              Cửa hàng chưa kết nối cổng thanh toán. Đơn hàng sẽ chưa được đánh
+              dấu đã thanh toán; không hiển thị mã QR hoặc thông tin tài khoản
+              giả.
+            </p>
+          )}
+        </section>
         {serverError && <p className="error">{serverError}</p>}
-        <button className="btn" type="submit" disabled={submitting}>
-          {submitting ? "Đang gửi..." : `Đặt hàng · ${formatPrice(total)}`}
+        <button className="btn" type="submit" disabled={submitting} aria-busy={submitting}>
+          {submitting
+            ? "Đang gửi..."
+            : `Đặt hàng · ${formatPrice(total + shippingFee)}`}
         </button>
       </form>
 
@@ -129,8 +264,22 @@ export default function CheckoutPage() {
             <span>{formatPrice(product.price * quantity)}</span>
           </p>
         ))}
+        <p>
+          Tạm tính
+          <span>{formatPrice(total)}</span>
+        </p>
+        <p>
+          Phí vận chuyển
+          <span>{formatPrice(shippingFee)}</span>
+        </p>
+        <p>
+          Thanh toán
+          <span>
+            {PAYMENT_OPTIONS.find((option) => option.value === paymentMethod)?.label}
+          </span>
+        </p>
         <p className="order-total">
-          Tổng cộng <strong>{formatPrice(total)}</strong>
+          Tổng cộng <strong>{formatPrice(total + shippingFee)}</strong>
         </p>
       </aside>
     </div>

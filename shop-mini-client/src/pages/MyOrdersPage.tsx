@@ -17,41 +17,110 @@ export default function MyOrdersPage() {
   }, []);
 
   if (error) {
-    return <p className="container status error">{error}</p>;
+    return (
+      <section className="container my-orders-page">
+        <div className="my-orders-heading">
+          <div>
+            <span className="my-orders-eyebrow">TÀI KHOẢN CỦA BẠN</span>
+            <h1>Đơn hàng của tôi</h1>
+          </div>
+        </div>
+        <section className="my-orders-message my-orders-error" role="alert">
+          <h2>Không tải được đơn hàng</h2>
+          <p>{error}</p>
+        </section>
+      </section>
+    );
   }
   if (!orders) {
-    return <p className="container status">Đang tải...</p>;
+    return (
+      <section className="container my-orders-page">
+        <div className="my-orders-heading">
+          <div>
+            <span className="my-orders-eyebrow">TÀI KHOẢN CỦA BẠN</span>
+            <h1>Đơn hàng của tôi</h1>
+          </div>
+        </div>
+        <p className="my-orders-message" role="status">Đang tải đơn hàng...</p>
+      </section>
+    );
   }
 
   return (
-    <div className="container my-orders-page">
-      <h2 className="section-title">Đơn hàng của tôi</h2>
+    <section className="container my-orders-page">
+      <header className="my-orders-heading">
+        <div>
+          <span className="my-orders-eyebrow">TÀI KHOẢN CỦA BẠN</span>
+          <h1>Đơn hàng của tôi</h1>
+          <p>Theo dõi trạng thái và xem lại các đơn hàng bạn đã đặt.</p>
+        </div>
+        {orders.length > 0 && (
+          <span className="my-orders-count">
+            {orders.length} <small>đơn hàng</small>
+          </span>
+        )}
+      </header>
       {orders.length === 0 ? (
-        <p className="empty">Bạn chưa có đơn hàng nào.</p>
+        <section className="my-orders-empty">
+          <span aria-hidden="true">▤</span>
+          <h2>Bạn chưa có đơn hàng nào</h2>
+          <p>Các đơn hàng đã đặt sẽ được lưu và hiển thị tại đây.</p>
+          <Link className="btn" to="/products">Khám phá sản phẩm</Link>
+        </section>
       ) : (
-        <table className="cart-table">
-          <thead>
-            <tr>
-              <th>Mã đơn</th>
-              <th>Ngày đặt</th>
-              <th>Tổng tiền</th>
-              <th>Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td>
-                  <Link to={`/orders/${order.id}`}>#{order.id}</Link>
-                </td>
-                <td>{new Date(order.createdAt).toLocaleString("vi-VN")}</td>
-                <td>{formatPrice(order.total)}</td>
-                <td>{order.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="my-orders-list">
+          {orders.map((order) => (
+            <article className="my-order-card" key={order.id}>
+              <div className="my-order-card-heading">
+                <div>
+                  <span className="my-orders-eyebrow">MÃ ĐƠN HÀNG</span>
+                  <h2>#{order.id}</h2>
+                </div>
+                <span
+                  className={`my-order-status my-order-status-${order.status}`}
+                >
+                  {getOrderStatusLabel(order.status)}
+                </span>
+              </div>
+              <div className="my-order-card-details">
+                <div>
+                  <span>Ngày đặt</span>
+                  <time dateTime={order.createdAt}>
+                    {new Date(order.createdAt).toLocaleString("vi-VN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </div>
+                <div>
+                  <span>Tổng thanh toán</span>
+                  <strong>{formatPrice(order.total)}</strong>
+                </div>
+                <Link to={`/orders/${order.id}`}>
+                  Xem chi tiết <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
-    </div>
+    </section>
   );
+}
+
+function getOrderStatusLabel(status: string): string {
+  switch (status) {
+    case "pending":
+      return "Chờ xác nhận";
+    case "confirmed":
+      return "Đã xác nhận";
+    case "shipping":
+      return "Đang giao";
+    case "done":
+      return "Hoàn thành";
+    case "cancelled":
+      return "Đã hủy";
+    default:
+      return status;
+  }
 }

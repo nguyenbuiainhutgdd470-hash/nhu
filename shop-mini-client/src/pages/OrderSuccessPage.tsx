@@ -6,6 +6,17 @@ import { getOrderById } from "../services/orderService";
 import type { Order } from "../types/api";
 import { formatPrice } from "../utils/format";
 
+const SHIPPING_LABELS: Record<Order["shippingMethod"], string> = {
+  standard: "Giao hỏa tốc",
+  express: "Giao hàng nhanh",
+};
+
+const PAYMENT_LABELS: Record<Order["paymentMethod"], string> = {
+  cod: "Thanh toán khi nhận hàng (COD)",
+  "bank-transfer": "Chuyển khoản ngân hàng",
+  qr: "Thanh toán qua mã QR",
+};
+
 export default function OrderSuccessPage() {
   const { id } = useParams();
   const [order, setOrder] = useState<Order | null>(null);
@@ -64,11 +75,24 @@ export default function OrderSuccessPage() {
         <strong>{order.phone}</strong>
         <span>Địa chỉ</span>
         <strong>{order.address}</strong>
+        <span>Vận chuyển</span>
+        <strong>
+          {SHIPPING_LABELS[order.shippingMethod]} · {formatPrice(order.shippingFee)}
+        </strong>
+        <span>Thanh toán</span>
+        <strong>{PAYMENT_LABELS[order.paymentMethod]}</strong>
         <span>Trạng thái</span>
         <strong>{order.status}</strong>
         <span>Tổng thanh toán</span>
         <strong className="checkout-total">{formatPrice(order.total)}</strong>
       </div>
+      {order.paymentMethod !== "cod" && (
+        <p className="checkout-payment-reminder" role="status">
+          Phương thức thanh toán này chưa được xử lý trực tuyến. Đơn hàng đang
+          chờ cửa hàng xác nhận; vui lòng không chuyển tiền theo thông tin chưa
+          được cung cấp.
+        </p>
+      )}
       <table className="lab-order-items">
         <thead>
           <tr>

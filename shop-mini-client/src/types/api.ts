@@ -27,6 +27,8 @@ export type OrderInput = {
   customerName: string;
   phone: string;
   address: string;
+  shippingMethod: "standard" | "express";
+  paymentMethod: "cod" | "bank-transfer" | "qr";
   items: { productId: number; quantity: number }[];
 };
 
@@ -35,6 +37,9 @@ export type Order = {
   customerName: string;
   phone: string;
   address: string;
+  shippingMethod: "standard" | "express";
+  shippingFee: number;
+  paymentMethod: "cod" | "bank-transfer" | "qr";
   total: number;
   status: string;
   createdAt: string;

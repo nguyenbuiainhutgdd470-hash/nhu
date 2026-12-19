@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS `orders` (
   customer_name VARCHAR(100) NOT NULL,
   phone VARCHAR(20) NOT NULL,
   address VARCHAR(255) NOT NULL,
+  shipping_method ENUM('standard', 'express') NOT NULL DEFAULT 'standard',
+  shipping_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  payment_method ENUM('cod', 'bank-transfer', 'qr') NOT NULL DEFAULT 'cod',
   total INT UNSIGNED NOT NULL,
   status ENUM('pending', 'confirmed', 'shipping', 'done', 'cancelled')
     NOT NULL DEFAULT 'pending',

@@ -40,6 +40,8 @@ export default function Layout({
   const navigate = useNavigate();
   const location = useLocation();
   const isAdminPage = location.pathname.startsWith("/admin");
+  const isFooterPinnedPage =
+    location.pathname === "/about" || location.pathname === "/my-orders";
 
   const handleContinueShopping = () => {
     shop.goHome();
@@ -47,7 +49,7 @@ export default function Layout({
     navigate("/");
   };
 
-  return (
+  const pageContent = (
     <>
       {!isAdminPage && (
         <Header
@@ -74,6 +76,16 @@ export default function Layout({
         )}
       </main>
       {!isAdminPage && <Footer />}
+    </>
+  );
+
+  return (
+    <>
+      {isFooterPinnedPage ? (
+        <div className="site-page-shell--pinned-footer">{pageContent}</div>
+      ) : (
+        pageContent
+      )}
       <Cart
         isOpen={showCart && !showCheckout && !showOrderHistory}
         onClose={shop.closeCart}

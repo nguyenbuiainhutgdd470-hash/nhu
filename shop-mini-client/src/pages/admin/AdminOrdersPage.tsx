@@ -8,12 +8,24 @@ type AdminOrder = {
   id: number;
   customerName: string;
   phone: string;
+  shippingMethod: "standard" | "express";
+  shippingFee: number;
+  paymentMethod: "cod" | "bank-transfer" | "qr";
   total: number;
   status: string;
   createdAt: string;
 };
 
 const STATUSES = ["pending", "confirmed", "shipping", "done", "cancelled"];
+const SHIPPING_LABELS: Record<AdminOrder["shippingMethod"], string> = {
+  standard: "Hỏa tốc",
+  express: "Giao nhanh",
+};
+const PAYMENT_LABELS: Record<AdminOrder["paymentMethod"], string> = {
+  cod: "COD",
+  "bank-transfer": "Chuyển khoản",
+  qr: "QR (mô phỏng)",
+};
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
@@ -58,6 +70,8 @@ export default function AdminOrdersPage() {
                 <th>Mã đơn</th>
                 <th>Khách hàng</th>
                 <th>Điện thoại</th>
+                <th>Vận chuyển</th>
+                <th>Thanh toán</th>
                 <th>Tổng tiền</th>
                 <th>Trạng thái</th>
               </tr>
@@ -68,6 +82,11 @@ export default function AdminOrdersPage() {
                   <td>#{order.id}</td>
                   <td>{order.customerName}</td>
                   <td>{order.phone}</td>
+                  <td>
+                    {SHIPPING_LABELS[order.shippingMethod]} (
+                    {formatPrice(order.shippingFee)})
+                  </td>
+                  <td>{PAYMENT_LABELS[order.paymentMethod]}</td>
                   <td>{formatPrice(order.total)}</td>
                   <td>
                     <select

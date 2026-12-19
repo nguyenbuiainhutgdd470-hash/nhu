@@ -7,6 +7,9 @@ const SELECT_ORDER = `
          customer_name AS customerName,
          phone,
          address,
+         shipping_method AS shippingMethod,
+         shipping_fee AS shippingFee,
+         payment_method AS paymentMethod,
          total,
          status,
          created_at AS createdAt
@@ -36,6 +39,9 @@ export async function findById(id) {
             customer_name AS customerName,
             phone,
             address,
+            shipping_method AS shippingMethod,
+            shipping_fee AS shippingFee,
+            payment_method AS paymentMethod,
             total,
             status,
             created_at AS createdAt
@@ -158,6 +164,8 @@ export async function create({
   customerName,
   phone,
   address,
+  shippingMethod = "standard",
+  paymentMethod = "cod",
   items,
   userId = null
 }) {
@@ -170,9 +178,10 @@ export async function create({
     await conn.beginTransaction();
     transactionStarted = true;
 
-    let total = 0;
+    let subtotal = 0;
     const lines = [];
     const quantitiesByProduct = new Map();
+    const shippingFee = shippingMethod === "express" ? 50000 : 150000;
 
     for (const item of items) {
       quantitiesByProduct.set(
@@ -205,7 +214,7 @@ export async function create({
         );
       }
 
-      total += product.price * quantity;
+      subtotal += product.price * quantity;
       lines.push({
         productId: product.id,
         quantity,
@@ -215,9 +224,27 @@ export async function create({
 
     const [orderResult] = await conn.query(
       `INSERT INTO orders
-        (user_id, customer_name, phone, address, total)
-       VALUES (?, ?, ?, ?, ?)`,
-      [userId, customerName, phone, address, total]
+        (
+          user_id,
+          customer_name,
+          phone,
+          address,
+          shipping_method,
+          shipping_fee,
+          payment_method,
+          total
+        )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        userId,
+        customerName,
+        phone,
+        address,
+        shippingMethod,
+        shippingFee,
+        paymentMethod,
+        subtotal + shippingFee
+      ]
     );
     orderId = orderResult.insertId;
 

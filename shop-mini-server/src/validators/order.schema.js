@@ -20,6 +20,8 @@ export const orderSchema = z.object({
     .trim()
     .min(5, "Địa chỉ quá ngắn.")
     .max(255),
+  shippingMethod: z.enum(["standard", "express"]).default("standard"),
+  paymentMethod: z.enum(["cod", "bank-transfer", "qr"]).default("cod"),
   items: z.array(z.object({
     productId: z.coerce.number().int().positive(),
     quantity: z.coerce.number().int().min(1).max(99)
